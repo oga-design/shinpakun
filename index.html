@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>しんぱくん｜鼓動から生まれるキャラクター</title>
+<!--
+  キャッシュ対策：style.css / main.js の読み込みには ?v=3 を付けています。
+  次回ファイルを更新するときは、下の style.css?v=3 と main.js?v=3 の
+  「3」を「4」など別の数字に変えてください。展示用ディスプレイのような
+  長時間再起動しないブラウザでも、番号を変えるだけで確実に新しいファイルを
+  読み直させることができます。
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+  <!-- ===== 背景演出 ===== -->
+  <canvas id="bg-particles"></canvas>
+  <div id="bg-glow"></div>
+
+  <!-- ===== 常時表示ナビゲーション ===== -->
+  <header id="app-nav">
+    <button class="nav-logo" id="nav-logo" type="button">
+      <span class="nav-logo__dot"></span>しんぱくん
+    </button>
+    <!-- 図鑑ボタン：図鑑画面を開いている間は非表示になる -->
+    <button class="nav-zukan" id="nav-zukan" type="button" aria-label="図鑑を見る">
+      <img src="img/zukan.png" alt="図鑑" class="zukan-icon">
+    </button>
+  </header>
+
+  <main id="app">
+
+    <!-- ============================================================
+         画面1：トップ
+    ============================================================ -->
+    <section class="screen active" id="screen-top">
+
+      <!-- 画面の端からひょこっと顔を出すサンプルキャラクター -->
+      <div class="peek-char-wrap" id="peek-char-wrap" aria-hidden="true">
+        <div class="peek-char" id="peek-char"></div>
+        <div class="peek-bubble" id="peek-bubble">こんにちは！</div>
+      </div>
+
+      <div class="top-stage">
+        <div class="top-heart" id="top-heart" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <path id="top-heart-path" d="M60 100 C20 75 5 50 5 30 C5 10 22 2 38 8 C50 12 58 22 60 30 C62 22 70 12 82 8 C98 2 115 10 115 30 C115 50 100 75 60 100 Z"/>
+          </svg>
+        </div>
+        <p class="eyebrow">HEARTBEAT CREATURE GENERATOR</p>
+        <h1 class="top-title">しんぱくん</h1>
+        <p class="top-desc">鼓動から生まれる、自分だけの個性</p>
+        <p class="top-note">安心、忙しさ、緊張、ストレス――普段は見えない"鼓動"を可視化する<br>体験型Web作品です。<br>あなただけのしんぱくんを生み出そう。</p>
+      </div>
+      <div class="top-cta">
+        <button class="btn btn-primary btn-glow" id="btn-start" type="button">
+          <span>START</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         画面2：計測
+    ============================================================ -->
+    <section class="screen" id="screen-measure">
+
+      <div class="measure-guide measure-guide-left" id="measure-guide-left" aria-hidden="true">
+        <div class="guide-char" id="guide-char-left"></div>
+        <div class="guide-bubble" id="guide-bubble-left">カメラのレンズに指をそっと乗せてね</div>
+      </div>
+      <div class="measure-guide measure-guide-right" id="measure-guide-right" aria-hidden="true">
+        <div class="guide-char" id="guide-char-right"></div>
+        <div class="guide-bubble" id="guide-bubble-right">カメラのレンズに指をそっと乗せてね</div>
+      </div>
+
+      <div class="countdown-side countdown-left" id="countdown-left">10</div>
+      <div class="countdown-side countdown-right" id="countdown-right">10</div>
+
+      <!-- 2-a. 案内・カメラ待機 -->
+      <div class="measure-panel" id="panel-ready">
+        <p class="eyebrow">MEASUREMENT</p>
+        <h2 class="panel-title">カメラに指を置いてください</h2>
+
+        <div class="scan-frame" id="scan-frame">
+          <svg class="device-demo" viewBox="0 0 220 190" aria-hidden="true">
+            <rect class="device-screen" x="14" y="16" width="192" height="118" rx="14"/>
+            <rect class="device-screen-inner" x="28" y="30" width="164" height="90" rx="6"/>
+            <rect class="device-notch" x="94" y="8" width="32" height="12" rx="6"/>
+            <circle class="device-cam" id="device-cam" cx="110" cy="14" r="3.4"/>
+            <path class="device-base" d="M4 134 L216 134 L198 150 Q110 158 22 150 Z"/>
+          </svg>
+          <img src="img/yubi.png" alt="指をカメラに乗せる" class="demo-finger-img" id="demo-finger-img">
+          <div class="scan-ring ring1"></div>
+          <div class="scan-ring ring2"></div>
+        </div>
+
+        <div class="ecg-strip" aria-hidden="true">
+          <svg viewBox="0 0 600 60" preserveAspectRatio="none" class="ecg-svg">
+            <path d="M0 30 L60 30 L75 30 L85 5 L95 55 L105 30 L160 30 L175 30 L185 5 L195 55 L205 30 L260 30 L275 30 L285 5 L295 55 L305 30 L360 30 L375 30 L385 5 L395 55 L405 30 L460 30 L475 30 L485 5 L495 55 L505 30 L560 30 L575 30 L585 5 L595 55 L600 30" />
+          </svg>
+        </div>
+
+        <p class="status-text" id="status-text">カメラの起動を待っています…</p>
+        <button class="btn btn-primary" id="btn-start-measure" type="button">START MEASURE</button>
+        <p class="hint-text">レンズを指の腹でしっかりと覆ってください。指の位置がずれると最初からやり直しになります。</p>
+      </div>
+
+      <!-- 2-b. カウントダウン計測中 -->
+      <div class="measure-panel hidden" id="panel-measuring">
+        <p class="eyebrow">MEASURING</p>
+        <p class="status-text" id="measuring-status">指を動かさずそのままお待ちください</p>
+        <canvas id="pulse-wave" width="600" height="160"></canvas>
+        <div class="live-metrics">
+          <span>BPM <b id="live-bpm">--</b></span>
+        </div>
+      </div>
+
+      <!-- 2-c. AI解析中 -->
+      <div class="measure-panel hidden" id="panel-analyzing">
+        <p class="eyebrow">ANALYZING</p>
+        <h2 class="panel-title dot-loading">AI解析中</h2>
+        <p class="status-text" id="analyzing-status">指を離してください</p>
+        <div class="silhouette-wrap">
+          <svg viewBox="0 0 200 200" id="silhouette-svg">
+            <path d="M100 20 C50 20 25 60 30 100 C33 130 55 165 100 180 C145 165 167 130 170 100 C175 60 150 20 100 20 Z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 隠しカメラ要素 -->
+      <video id="camera-video" playsinline muted></video>
+      <canvas id="camera-canvas" width="64" height="64"></canvas>
+    </section>
+
+    <!-- ============================================================
+         画面3：結果（キャラクター完成）
+         ※ result-body は画面幅が広い場合に横並びになり、
+           保存ボタン・完了メッセージ・図鑑を見るボタンが
+           スクロールせずに収まるようにしている
+    ============================================================ -->
+    <section class="screen" id="screen-result">
+      <div class="result-wrap">
+        <p class="eyebrow">RESULT</p>
+
+        <div class="result-body">
+          <div class="char-card" id="char-card">
+            <div class="char-visual" id="char-visual"></div>
+            <div class="char-info">
+              <h2 class="char-name" id="char-name">しんぱくん No.001</h2>
+              <p class="char-state" id="char-state">鼓動が少し速いです。</p>
+              <p class="char-bio" id="char-bio"></p>
+            </div>
+          </div>
+
+          <div class="result-side">
+            <div class="metrics-chart" id="metrics-chart"></div>
+
+            <div class="result-actions">
+              <button class="btn btn-primary btn-save-big" id="btn-save" type="button">図鑑に保存して印刷する</button>
+              <p class="save-feedback" id="save-feedback"></p>
+              <!-- 保存完了後に表示される、図鑑へのボタン。保存ボタンと同じ大きさ・すぐ近くに配置 -->
+              <button class="btn btn-outline btn-view-zukan" id="btn-view-zukan" type="button">図鑑を見る</button>
+              <div class="result-actions-secondary">
+                <button class="btn btn-outline btn-small" id="btn-remeasure" type="button">もう一度測る</button>
+                <button class="btn btn-outline btn-small" id="btn-home-result" type="button">ホームに戻る</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         画面4：図鑑
+    ============================================================ -->
+    <section class="screen" id="screen-zukan">
+      <div class="zukan-wrap">
+        <p class="eyebrow">ARCHIVE</p>
+        <h2 class="panel-title">しんぱくん図鑑</h2>
+        <p class="zukan-empty" id="zukan-empty">まだ誰も記録されていません。計測してキャラクターを保存してみましょう。</p>
+        <div class="zukan-grid" id="zukan-grid"></div>
+        <button class="btn btn-outline" id="btn-home-zukan" type="button">ホームに戻る</button>
+      </div>
+      <button class="btn-reset-tiny" id="btn-reset-zukan" type="button">図鑑をリセット</button>
+    </section>
+
+  </main>
+
+  <!-- ===== 図鑑：拡大モーダル ===== -->
+  <!-- modal-body は画面幅が広い場合に横並びになり、
+       印刷ボタンまでスクロールせずに見えるようにしている -->
+  <div class="modal-overlay" id="zukan-modal">
+    <div class="modal-card">
+      <button class="modal-close" id="modal-close" type="button">×</button>
+      <div class="modal-body">
+        <div class="modal-main">
+          <div class="modal-visual" id="modal-visual"></div>
+          <h3 class="modal-name" id="modal-name"></h3>
+          <p class="modal-date" id="modal-date"></p>
+          <p class="modal-state" id="modal-state"></p>
+        </div>
+        <div class="modal-side">
+          <p class="modal-bio" id="modal-bio"></p>
+          <div class="metrics-chart" id="modal-metrics-chart"></div>
+          <button class="btn btn-outline btn-print" id="btn-print" type="button">このキャラクターを印刷する（A4に4枚）</button>
+          <!-- URLやページ番号が印刷されてしまう場合の案内（ブラウザ側の設定による） -->
+          <p class="print-header-hint">※ URLやページ番号が印刷される場合は、印刷ダイアログの「詳細設定」→「ヘッダーとフッター」のチェックを外してください</p>
+          <!-- 印刷後に表示される「持ち帰って使ってね」の案内メッセージ -->
+          <p class="print-feedback" id="print-feedback"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 印刷中アニメーション（オーバーレイ） ===== -->
+  <div class="print-loading-overlay" id="print-loading-overlay" aria-hidden="true">
+    <div class="print-loading-box">
+      <div class="print-loading-icon">🖨️</div>
+      <p class="dot-loading">印刷画面へ移動します</p>
+    </div>
+  </div>
+
+  <!-- ===== 印刷用エリア ===== -->
+  <div id="print-area"></div>
+
+  <script src="main.js?v=5"></script>
+</body>
+</html>

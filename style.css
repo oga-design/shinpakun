@@ -1,0 +1,1204 @@
+:root{
+  --bg-0:#fff8ef;
+  --bg-1:#ffefe0;
+  --bg-2:#ffe6f0;
+  --panel:rgba(255, 255, 255, 0.78);
+  --panel-border:rgba(74, 59, 50, 0.10);
+  --accent:#ff6fa0;
+  --accent-soft:#ffb3d1;
+  --accent2:#22c3ab;
+  --accent2-soft:#8fe9d8;
+  --accent3:#ffc94a;
+  --danger:#ff7a68;
+  --text:#4a3b34;
+  --muted:#9c8577;
+  --muted-2:#c9b8ae;
+
+  --font-display:'Zen Maru Gothic', sans-serif;
+  --font-body:'Zen Kaku Gothic New', sans-serif;
+  --font-mono:'Share Tech Mono', monospace;
+
+  --radius-lg:28px;
+  --radius-md:18px;
+  --radius-sm:10px;
+
+  --content-max:1200px;
+}
+
+*{ box-sizing:border-box; }
+
+html,body{
+  margin:0;
+  padding:0;
+  min-height:100vh;
+  background:var(--bg-0);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{ position:relative; }
+
+#bg-glow{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 10%, rgba(255,111,160,0.16), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 85% 25%, rgba(34,195,171,0.14), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 50% 100%, rgba(255,201,74,0.16), transparent 60%),
+    linear-gradient(180deg, var(--bg-0), var(--bg-1) 45%, var(--bg-2));
+  background-size:200% 200%, 200% 200%, 200% 200%, 100% 100%;
+  animation:glowDrift 22s ease-in-out infinite alternate;
+}
+@keyframes glowDrift{
+  0%{ background-position:0% 0%, 100% 0%, 50% 100%, 0 0; }
+  100%{ background-position:30% 30%, 70% 40%, 40% 80%, 0 0; }
+}
+
+#bg-particles{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+}
+
+/* =========================================================
+   ナビゲーション
+   ========================================================= */
+#app-nav{
+  position:fixed;
+  top:0; left:0; right:0;
+  z-index:50;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 28px;
+  background:linear-gradient(180deg, rgba(255,248,239,0.92), rgba(255,248,239,0));
+  backdrop-filter:blur(4px);
+  transition:opacity .3s ease, transform .3s ease;
+}
+#app-nav.hide-nav{
+  opacity:0;
+  transform:translateY(-100%);
+  pointer-events:none;
+}
+.nav-logo{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:none;
+  border:none;
+  color:var(--text);
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:17px;
+  letter-spacing:.04em;
+  cursor:pointer;
+}
+.nav-logo__dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 8px 2px rgba(255,111,160,0.6);
+  animation:beat 1.1s ease-in-out infinite;
+}
+@keyframes beat{
+  0%,100%{ transform:scale(1); }
+  25%{ transform:scale(1.35); }
+  40%{ transform:scale(0.9); }
+}
+.nav-zukan{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:72px;
+  height:72px;
+  padding:0;
+  background:rgba(255,255,255,0.75);
+  border:2px solid rgba(255,111,160,0.35);
+  border-radius:50%;
+  cursor:pointer;
+  transition:background .2s ease, transform .15s ease, box-shadow .2s ease, opacity .25s ease, visibility .25s ease;
+  box-shadow:0 4px 14px rgba(255,111,160,0.18);
+}
+.nav-zukan:hover{ background:#fff; transform:translateY(-1px) scale(1.05); box-shadow:0 6px 18px rgba(255,111,160,0.3); }
+/* 図鑑画面を開いている間はアイコンを非表示にする */
+.nav-zukan.nav-zukan-hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.zukan-icon{
+  width:48px;
+  height:48px;
+  object-fit:contain;
+}
+
+/* =========================================================
+   画面共通
+   ========================================================= */
+#app{
+  position:relative;
+  z-index:2;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+
+.screen{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  min-height:100vh;
+  width:100%;
+  max-width:var(--content-max);
+  margin:0 auto;
+  padding:100px 28px 70px;
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity .5s ease, transform .5s ease;
+  position:relative;
+}
+.screen.active{
+  display:flex;
+  opacity:1;
+  transform:translateY(0);
+}
+
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:clamp(11px,0.9vw,13px);
+  letter-spacing:.28em;
+  color:var(--accent2);
+  text-transform:uppercase;
+  margin:0 0 10px;
+  opacity:.9;
+}
+
+.panel-title{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:clamp(22px, 2.4vw, 30px);
+  margin:0 0 22px;
+  text-align:center;
+  color:var(--text);
+}
+
+/* =========================================================
+   ボタン
+   ========================================================= */
+.btn{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:15px;
+  letter-spacing:.05em;
+  border-radius:999px;
+  padding:15px 38px;
+  border:1px solid transparent;
+  cursor:pointer;
+  transition:transform .18s ease, box-shadow .25s ease, background .25s ease, opacity .2s ease;
+  appearance: none;
+  -webkit-appearance:none;
+}
+.btn:active{ transform:scale(0.96); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+.btn-primary{
+  background:linear-gradient(135deg, var(--accent), #ff9ec2);
+  color:#fff;
+  box-shadow:0 6px 24px rgba(255,111,160,0.4);
+}
+.btn-primary:hover{ box-shadow:0 8px 30px rgba(255,111,160,0.55); transform:translateY(-2px); }
+
+.btn-glow{
+  animation:pulseGlow 2.4s ease-in-out infinite;
+}
+@keyframes pulseGlow{
+  0%,100%{ box-shadow:0 6px 24px rgba(255,111,160,0.4); }
+  50%{ box-shadow:0 6px 38px rgba(255,111,160,0.75); }
+}
+
+.btn-outline{
+  background:rgba(255,255,255,0.6);
+  color:var(--text);
+  border:1px solid rgba(74,59,50,0.22);
+}
+.btn-outline:hover{ background:#fff; }
+
+/* 保存ボタン：画面内でいちばん大きく、目立つサイズにする */
+.btn-save-big{
+  display:block;
+  width:100%;
+  max-width:420px;
+  margin:0 auto;
+  font-size:clamp(18px, 2vw, 22px);
+  padding:24px 20px;
+  border-radius:999px;
+  box-shadow:0 12px 34px rgba(255,111,160,0.5);
+  letter-spacing:.08em;
+}
+.btn-save-big:hover{ box-shadow:0 16px 40px rgba(255,111,160,0.65); transform:translateY(-3px); }
+
+/* もう一度測る／ホームに戻る：控えめな小さめボタン */
+.btn-small{
+  font-size:12.5px;
+  padding:11px 22px;
+}
+
+/* 保存完了後にだけ表示される「図鑑を見る」ボタン。
+   保存ボタン（btn-save-big）と同じ大きさで、すぐ下・近い位置に表示する */
+.btn-view-zukan{
+  display:none;
+  width:100%;
+  max-width:420px;
+  margin:2px auto 0;
+  font-size:clamp(18px, 2vw, 22px);
+  padding:24px 20px;
+  border-radius:999px;
+  letter-spacing:.08em;
+  color:var(--accent2);
+  border-color:rgba(34,195,171,0.45);
+  background:rgba(34,195,171,0.10);
+  box-shadow:0 12px 34px rgba(34,195,171,0.25);
+}
+.btn-view-zukan:hover{ background:rgba(34,195,171,0.18); box-shadow:0 16px 40px rgba(34,195,171,0.35); transform:translateY(-3px); }
+.btn-view-zukan.show{ display:block; }
+
+/* =========================================================
+   画面1：トップ
+   ========================================================= */
+#screen-top{ justify-content:center; text-align:center; }
+
+.top-stage{ max-width:680px; }
+
+.top-heart{
+  width:clamp(80px, 8vw, 108px); margin:0 auto 18px;
+  color:var(--accent);
+  filter:drop-shadow(0 0 14px rgba(255,111,160,0.5));
+  animation:heartbeat 1.15s ease-in-out infinite;
+}
+.top-heart svg path{ fill:currentColor; }
+@keyframes heartbeat{
+  0%,100%{ transform:scale(1); }
+  20%{ transform:scale(1.12); }
+  35%{ transform:scale(0.96); }
+  50%{ transform:scale(1.08); }
+}
+
+.top-title{
+  font-family:var(--font-display);
+  font-weight:900;
+  font-size:clamp(48px, 8.5vw, 100px);
+  margin:0 0 16px;
+  color:#fffdf9;
+  letter-spacing:.02em;
+  -webkit-text-stroke:1px rgba(214,180,142,0.5);
+  text-shadow:
+    1px 1px 0 #f0dcc0,
+    2px 2px 0 #e8d0ae,
+    3px 3px 0 #e0c49c,
+    4px 4px 0 #d8b98a,
+    5px 5px 0 #d0ad78,
+    6px 7px 10px rgba(120,90,60,0.28);
+}
+.top-desc{
+  font-family:var(--font-display);
+  font-size:clamp(16px, 1.6vw, 22px);
+  color:var(--text);
+  margin:0 0 18px;
+}
+.top-note{
+  font-size:clamp(13px, 1.1vw, 16px);
+  line-height:1.9;
+  color:var(--muted);
+  margin:0;
+}
+
+.top-cta{ margin-top:50px; }
+.top-cta .btn{ font-size:clamp(15px,1.4vw,19px); padding:18px 52px; }
+
+/* --- 画面の端からひょこっと顔を出すサンプルキャラクター --- */
+.peek-char-wrap{
+  position:absolute;
+  right:-18px;
+  bottom:14%;
+  width:clamp(120px, 11vw, 170px);
+  height:clamp(120px, 11vw, 170px);
+  pointer-events:none;
+  z-index:1;
+  animation:peekBob 3.6s ease-in-out infinite;
+}
+.peek-char{
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 8px 14px rgba(74,59,50,0.18));
+}
+.peek-char svg{ width:100%; height:100%; }
+.peek-bubble{
+  position:absolute;
+  top:-6px;
+  right:70px;
+  background:#fff;
+  color:var(--text);
+  font-family:var(--font-display);
+  font-size:12px;
+  padding:7px 14px;
+  border-radius:999px;
+  box-shadow:0 4px 10px rgba(74,59,50,0.14);
+  opacity:0;
+  white-space:nowrap;
+  animation:bubbleShow 3.6s ease-in-out infinite;
+}
+@keyframes peekBob{
+  0%,100%{ transform:translateX(30%) rotate(6deg); }
+  45%{ transform:translateX(-4%) rotate(-3deg); }
+  60%{ transform:translateX(-4%) rotate(-3deg); }
+  100%{ transform:translateX(30%) rotate(6deg); }
+}
+@keyframes bubbleShow{
+  0%,38%{ opacity:0; transform:translateY(6px); }
+  50%,58%{ opacity:1; transform:translateY(0); }
+  70%,100%{ opacity:0; transform:translateY(6px); }
+}
+
+/* =========================================================
+   画面2：計測
+   ========================================================= */
+#screen-measure{ justify-content:flex-start; }
+
+/* ガイドキャラクター：右手・左手どちらで測っても文字が手にかぶらないよう
+   画面の左端と右端の両方に、同じキャラクターを配置する */
+.measure-guide{
+  position:fixed;
+  top:96px;
+  z-index:6;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+  width:clamp(120px, 15vw, 190px);
+  text-align:center;
+}
+.measure-guide-left{ left:14px; }
+.measure-guide-right{ right:14px; }
+
+.guide-char{
+  width:clamp(56px, 6vw, 78px);
+  height:clamp(56px, 6vw, 78px);
+  filter:drop-shadow(0 6px 10px rgba(74,59,50,0.16));
+}
+.guide-char svg{ width:100%; height:100%; }
+.guide-bubble{
+  background:#fff;
+  color:var(--text);
+  font-family:var(--font-display);
+  font-size:11.5px;
+  line-height:1.5;
+  padding:9px 12px;
+  border-radius:16px;
+  box-shadow:0 4px 12px rgba(74,59,50,0.12);
+}
+
+/* カウントダウン：左右の画面端いっぱいに大きく表示し、
+   どちら側から手を伸ばしても反対側の数字は隠れないようにする */
+.countdown-side{
+  display:none;
+  position:fixed;
+  top:50%;
+  transform:translateY(-50%);
+  font-family:var(--font-mono);
+  font-weight:700;
+  font-size:clamp(70px, 15vw, 220px);
+  color:var(--accent2);
+  text-shadow:0 0 26px rgba(34,195,171,0.35);
+  line-height:1;
+  z-index:4;
+  pointer-events:none;
+  user-select:none;
+}
+.countdown-side.show{ display:block; }
+.countdown-left{ left:1.5vw; }
+.countdown-right{ right:1.5vw; }
+
+.measure-panel{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+  max-width:460px;
+  text-align:center;
+  position:relative;
+  z-index:3;
+}
+.measure-panel.hidden{ display:none; }
+
+.scan-frame{
+  position:relative;
+  width:220px;
+  height:190px;
+  margin:6px auto 22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.device-demo{
+  width:100%;
+  height:100%;
+  overflow:visible;
+}
+.device-screen{ fill:#fff; stroke:rgba(74,59,50,0.5); stroke-width:3; }
+.device-screen-inner{ fill:rgba(255,111,160,0.12); }
+.device-notch{ fill:rgba(74,59,50,0.65); }
+.device-cam{
+  fill:var(--muted-2);
+  transition:fill .3s ease;
+  animation:camBlink 2.6s ease-in-out infinite;
+}
+@keyframes camBlink{
+  0%,38%{ fill:var(--muted-2); }
+  50%,64%{ fill:var(--accent2); }
+  100%{ fill:var(--muted-2); }
+}
+.device-base{ fill:rgba(74,59,50,0.55); }
+
+/* 指の画像（yubi.png）：カメラのノッチに向かって降りてくる動き */
+.demo-finger-img{
+  position:absolute;
+  top:2%;
+  left:50%;
+  width:66px;
+  transform:translate(-50%, -32px);
+  animation:fingerDownImg 2.6s ease-in-out infinite;
+  pointer-events:none;
+  filter:drop-shadow(0 6px 10px rgba(74,59,50,0.25));
+}
+@keyframes fingerDownImg{
+  0%,100%{ transform:translate(-50%, -32px); }
+  45%,65%{ transform:translate(-50%, 6px); }
+}
+/* 指を検出できたら、カメラのランプの色をアクセントカラーに */
+.scan-frame.finger-ok .device-cam{ fill:var(--accent); animation:none; }
+
+.scan-ring{
+  position:absolute;
+  border-radius:50%;
+  border:1px solid rgba(34,195,171,0.35);
+  animation:ringPulse 2.6s ease-out infinite;
+}
+.ring1{ width:150px; height:150px; }
+.ring2{ width:150px; height:150px; animation-delay:1.3s; }
+@keyframes ringPulse{
+  0%{ transform:scale(0.55); opacity:.9; }
+  100%{ transform:scale(1.15); opacity:0; }
+}
+
+.ecg-strip{
+  width:100%;
+  max-width:360px;
+  overflow:hidden;
+  margin:4px 0 18px;
+  -webkit-mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image:linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.ecg-svg{
+  width:200%;
+  height:44px;
+  fill:none;
+  stroke:var(--accent2);
+  stroke-width:2;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+  filter:drop-shadow(0 0 5px rgba(34,195,171,0.5));
+  animation:ecgScroll 4.5s linear infinite;
+}
+@keyframes ecgScroll{
+  from{ transform:translateX(0); }
+  to{ transform:translateX(-50%); }
+}
+
+.status-text{
+  font-family:var(--font-mono);
+  font-size:13px;
+  color:var(--muted);
+  min-height:18px;
+  margin:0 0 20px;
+}
+.hint-text{
+  font-size:11.5px;
+  color:var(--muted-2);
+  margin-top:16px;
+  line-height:1.7;
+}
+
+/* 指を検出すると自動で計測が始まるため、手動ボタンは非表示にする */
+#btn-start-measure{
+  display:none;
+}
+
+#measuring-status{
+  font-family:var(--font-body);
+  color:var(--muted);
+  font-size:13px;
+  margin-bottom:16px;
+}
+#pulse-wave{
+  width:100%;
+  max-width:440px;
+  height:130px;
+  background:rgba(255,255,255,0.55);
+  border:1px solid var(--panel-border);
+  border-radius:var(--radius-md);
+}
+.live-metrics{
+  margin-top:14px;
+  font-family:var(--font-mono);
+  font-size:14px;
+  color:var(--accent);
+}
+.live-metrics b{ font-size:20px; color:var(--accent2); margin-left:6px; }
+
+/* AI解析中 */
+.dot-loading::after{
+  content:'';
+  display:inline-block;
+  width:1.4em;
+  text-align:left;
+  animation:dots 1.4s steps(4, end) infinite;
+}
+@keyframes dots{
+  0%{ content:''; }
+  25%{ content:'.'; }
+  50%{ content:'..'; }
+  75%{ content:'...'; }
+  100%{ content:''; }
+}
+.silhouette-wrap{
+  width:220px; height:220px;
+  margin-top:20px;
+}
+#silhouette-svg{ width:100%; height:100%; }
+#silhouette-svg path{
+  fill:var(--accent);
+  opacity:0.16;
+  animation:silhouettePulse 1.6s ease-in-out infinite;
+}
+@keyframes silhouettePulse{
+  0%,100%{ opacity:0.10; transform:scale(0.96); }
+  50%{ opacity:0.34; transform:scale(1.02); }
+}
+
+/* =========================================================
+   画面3：結果
+   ========================================================= */
+.result-wrap{ width:100%; max-width:960px; }
+
+/* result-body：char-card（キャラクター）と result-side（操作エリア）を
+   並べるコンテナ。狭い画面では縦積み、広い画面では横並びにして、
+   保存完了メッセージや「図鑑を見る」ボタンがスクロールなしで見えるようにする */
+.result-body{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:22px;
+  width:100%;
+}
+.result-side{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.char-card{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  border-radius:var(--radius-lg);
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  backdrop-filter:blur(10px);
+  box-shadow:0 0 0 1px rgba(255,255,255,0.4), 0 20px 50px rgba(74,59,50,0.14);
+}
+.char-visual{
+  width:240px;
+  height:240px;
+  margin-bottom:10px;
+  flex-shrink:0;
+}
+.char-visual svg{ width:100%; height:100%; overflow:visible; }
+
+.char-name{
+  font-family:var(--font-display);
+  font-size:clamp(19px, 1.8vw, 24px);
+  margin:6px 0 6px;
+  color:var(--text);
+}
+.char-state{
+  font-size:14px;
+  color:var(--accent);
+  margin:0 0 10px;
+  font-weight:700;
+}
+.char-bio{
+  font-size:13px;
+  line-height:1.95;
+  color:var(--muted);
+  margin:0;
+  text-align:left;
+  background:rgba(255,255,255,0.5);
+  border:1px solid var(--panel-border);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+}
+
+.result-actions{
+  margin:6px 0 0;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:12px;
+}
+.result-actions-secondary{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin-top:6px;
+}
+.save-feedback{
+  text-align:center;
+  font-size:15px;
+  color:var(--accent2);
+  min-height:18px;
+  margin:2px 0 0;
+  opacity:0;
+  transition:opacity .3s ease;
+  font-weight:700;
+}
+.save-feedback.show{ opacity:1; }
+
+/* =========================================================
+   レーダーチャート
+   ========================================================= */
+.metrics-chart{
+  width:100%;
+  max-width:360px;
+  margin:0 auto 22px;
+  display:flex;
+  justify-content:center;
+}
+.metrics-chart svg{ width:100%; height:auto; }
+.radar-axis-label{
+  font-family:var(--font-body);
+  font-size:10.5px;
+  fill:var(--text);
+  font-weight:700;
+}
+.radar-axis-value{
+  font-family:var(--font-mono);
+  font-size:10px;
+  fill:var(--accent2);
+}
+.radar-legend-text{
+  font-family:var(--font-body);
+  font-size:11px;
+  fill:var(--muted);
+}
+
+/* =========================================================
+   画面4：図鑑
+   ========================================================= */
+.zukan-wrap{ width:100%; max-width:1100px; text-align:center; }
+.zukan-empty{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:30px;
+}
+.zukan-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(160px, 1fr));
+  gap:16px;
+  margin-top:20px;
+}
+
+#btn-home-zukan{
+  display:block;
+  margin:34px auto 0;
+}
+
+/* リセットボタン：画面のいちばん右下に、小さく目立たないように配置する */
+.btn-reset-tiny{
+  position:fixed;
+  right:14px;
+  bottom:12px;
+  z-index:40;
+  font-family:var(--font-body);
+  font-size:10px;
+  color:var(--danger);
+  background:rgba(255,122,104,0.06);
+  border:1px solid rgba(255,122,104,0.28);
+  border-radius:999px;
+  padding:5px 13px;
+  cursor:pointer;
+  opacity:0.45;
+  transition:opacity .2s ease, background .2s ease;
+}
+.btn-reset-tiny:hover{ opacity:1; background:rgba(255,122,104,0.14); }
+.btn-reset-tiny:disabled{ opacity:.25; cursor:not-allowed; }
+
+.zukan-card{
+  background:var(--panel);
+  border:1px solid var(--panel-border);
+  border-radius:var(--radius-md);
+  padding:12px;
+  cursor:pointer;
+  transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  text-align:center;
+}
+.zukan-card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(255,111,160,0.45);
+  box-shadow:0 10px 24px rgba(255,111,160,0.2);
+}
+.zukan-card .thumb{ width:100%; aspect-ratio:1/1; margin-bottom:8px; }
+.zukan-card .thumb svg{ width:100%; height:100%; }
+.zukan-card .no{
+  font-family:var(--font-mono);
+  font-size:10px;
+  color:var(--accent2);
+  letter-spacing:.05em;
+}
+.zukan-card .date{
+  font-size:10px;
+  color:var(--muted-2);
+  margin-top:2px;
+}
+.zukan-card .bpm{
+  font-family:var(--font-mono);
+  font-size:12px;
+  color:var(--accent);
+  margin-top:4px;
+}
+
+/* =========================================================
+   モーダル（図鑑拡大）
+   ========================================================= */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:rgba(74,59,50,0.35);
+  backdrop-filter:blur(6px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s ease;
+}
+.modal-overlay.show{ opacity:1; pointer-events:auto; }
+
+.modal-card{
+  position:relative;
+  width:100%;
+  max-width:420px;
+  max-height:88vh;
+  overflow-y:auto;
+  background:linear-gradient(160deg, #fffdf9, #fff2e6);
+  border:1px solid var(--panel-border);
+  border-radius:var(--radius-lg);
+  padding:26px 22px;
+  text-align:center;
+  transform:scale(0.92) translateY(10px);
+  transition:transform .3s ease, max-width .2s ease;
+  box-shadow:0 24px 60px rgba(74,59,50,0.25);
+}
+.modal-overlay.show .modal-card{ transform:scale(1) translateY(0); }
+
+.modal-close{
+  position:absolute;
+  top:14px; right:16px;
+  background:rgba(74,59,50,0.06);
+  border:none;
+  color:var(--muted);
+  font-size:20px;
+  line-height:1;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  cursor:pointer;
+  z-index:1;
+}
+.modal-close:hover{ color:var(--text); background:rgba(74,59,50,0.12); }
+
+/* modal-body：modal-main（画像・名前・状態）と modal-side（説明・チャート・印刷ボタン）を
+   並べるコンテナ。横幅に余裕があれば左右2列にして、印刷ボタンまでスクロールなしで
+   見えるようにする */
+.modal-body{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.modal-main{ text-align:center; }
+.modal-side{ text-align:left; }
+
+.modal-visual{ width:190px; height:190px; margin:0 auto 12px; }
+.modal-visual svg{ width:100%; height:100%; }
+.modal-name{ font-family:var(--font-display); font-size:18px; margin:4px 0; color:var(--text); }
+.modal-date{ font-family:var(--font-mono); font-size:11px; color:var(--muted); margin:0 0 8px; }
+.modal-state{ font-size:13px; color:var(--accent); font-weight:700; margin:0; }
+.modal-bio{
+  font-size:12.5px;
+  line-height:1.9;
+  color:var(--muted);
+  text-align:left;
+  background:rgba(255,255,255,0.6);
+  border:1px solid var(--panel-border);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  margin:0 0 14px;
+}
+.modal-side .metrics-chart{ margin:0 auto 14px; }
+.btn-print{
+  display:block;
+  width:100%;
+  margin-top:2px;
+  font-size:13px;
+  padding:12px 20px;
+}
+
+/* 印刷ボタンの下に常時表示する、ブラウザ側「ヘッダーとフッター」設定に関する案内。
+   @page margin:0 だけでは、ブラウザによってはURLやページ番号が印刷されてしまうため、
+   確実に消したい場合の操作を案内しておく */
+.print-header-hint{
+  text-align:center;
+  font-size:11px;
+  line-height:1.7;
+  color:var(--muted-2);
+  margin:8px 0 0;
+}
+
+/* 印刷ボタンを押した後に表示される「持ち帰って使ってね」の案内メッセージ */
+.print-feedback{
+  text-align:center;
+  font-size:12.5px;
+  line-height:1.75;
+  color:var(--accent2);
+  min-height:18px;
+  margin:10px 0 0;
+  opacity:0;
+  transition:opacity .3s ease;
+  font-weight:700;
+}
+.print-feedback.show{ opacity:1; }
+
+/* =========================================================
+   印刷中アニメーション（オーバーレイ）
+   印刷ボタンを押してから実際に印刷ダイアログを開くまでの間、
+   「印刷しています…」の動きを見せて、押した操作が伝わったことを
+   はっきり分かるようにする。
+   ========================================================= */
+.print-loading-overlay{
+  position:fixed;
+  inset:0;
+  z-index:200;
+  background:rgba(74,59,50,0.45);
+  backdrop-filter:blur(4px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease;
+}
+.print-loading-overlay.show{ opacity:1; pointer-events:auto; }
+.print-loading-box{
+  background:#fffdf9;
+  border-radius:var(--radius-lg);
+  padding:34px 46px;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(74,59,50,0.3);
+}
+.print-loading-icon{
+  font-size:42px;
+  line-height:1;
+  margin-bottom:12px;
+  animation:printBounce 1s ease-in-out infinite;
+}
+@keyframes printBounce{
+  0%,100%{ transform:translateY(0); }
+  50%{ transform:translateY(-8px); }
+}
+.print-loading-box p{
+  font-family:var(--font-display);
+  font-weight:700;
+  color:var(--text);
+  font-size:16px;
+  margin:0;
+}
+
+/* =========================================================
+   印刷
+   ・A4用紙1枚に同じ名刺を4枚（2×2）配置し、トンボ（トリムマーク）を
+     つけて印刷する。1回の印刷操作で持ち帰り用・名刺交換用の
+     複数枚を切り出せるようにしている。
+   ・名刺のかたまりは用紙の中央付近にまとまるように配置する。
+   ・ブラウザが自動で付け足すURLやページ番号などのヘッダー／フッターが
+     印刷されないよう、@page の margin を 0 にしている。多くのブラウザは
+     ヘッダー／フッター用の余白がないと、それらを印刷しない。
+     （ブラウザによっては印刷ダイアログの「ヘッダーとフッター」設定を
+     オフにする必要がある場合もある）
+   ・ページが2枚に分かれてしまう不具合対策として、印刷対象
+     （#print-area）以外の要素は display:none で完全にレイアウトから
+     取り除いている。
+   ========================================================= */
+#print-area{ display:none; }
+
+@media print{
+  @page{ size:A4 portrait; margin:0; }
+
+  html, body{
+    margin:0 !important;
+    padding:0 !important;
+    height:auto !important;
+    min-height:0 !important;
+    overflow:visible !important;
+    background:#fff !important;
+  }
+
+  /* #print-area 以外の body 直下の要素（ヘッダー・メイン・モーダル・
+     印刷中オーバーレイなど）をすべて印刷レイアウトから除外する */
+  body > *:not(#print-area){
+    display:none !important;
+  }
+
+  #print-area{
+    display:block !important;
+    width:210mm;
+    height:297mm;
+  }
+
+  /* 用紙まるごとを使い、名刺のかたまりを縦横中央に配置する */
+  .print-page{
+    width:210mm;
+    height:297mm;
+    box-sizing:border-box;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8mm;
+  }
+
+  /* 名刺を2×2で配置するグリッド */
+  .print-grid{
+    display:grid;
+    grid-template-columns:repeat(2, auto);
+    grid-template-rows:repeat(2, auto);
+    gap:6mm 6mm;
+    justify-content:center;
+    align-content:center;
+  }
+
+  /* 1枚ごとの名刺＋トンボ分の余白を持つラッパー */
+  .print-card-wrap{
+    position:relative;
+    padding:3mm;
+  }
+
+  .print-card{
+    position:relative;
+    width:85mm;
+    height:50mm;
+    display:flex;
+    align-items:center;
+    gap:3.5mm;
+    padding:4.5mm;
+    background:linear-gradient(135deg, #fffdf9, #fff1e0);
+    border:1.1mm solid #f0dcc0;
+    border-radius:2.8mm;
+    box-shadow:none;
+    overflow:hidden;
+  }
+  .print-card::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background-image:radial-gradient(circle, rgba(255,111,160,0.14) 1px, transparent 1px);
+    background-size:6mm 6mm;
+    pointer-events:none;
+  }
+  .print-card-visual{
+    position:relative;
+    z-index:1;
+    flex:0 0 auto;
+    width:32mm;
+    height:32mm;
+  }
+  .print-card-visual svg{ width:100%; height:100%; overflow:visible; }
+  .print-card-text{
+    position:relative;
+    z-index:1;
+    flex:1;
+    text-align:left;
+    min-width:0;
+  }
+  .print-card-eyebrow{
+    font-family:'Share Tech Mono', monospace;
+    font-size:2.2mm;
+    letter-spacing:.14em;
+    color:#22c3ab;
+    text-transform:uppercase;
+    margin:0 0 2mm;
+  }
+  .print-card-name{
+    font-family:'Zen Maru Gothic', sans-serif;
+    font-weight:700;
+    font-size:4.2mm;
+    color:#4a3b34;
+    margin:0 0 1.6mm;
+    line-height:1.25;
+  }
+  .print-card-date{
+    font-family:'Share Tech Mono', monospace;
+    font-size:2mm;
+    color:#9c8577;
+    margin:0;
+  }
+
+  /* --- トンボ（トリムマーク） ---
+     名刺の外側4隅に、切り取り位置を示す短い線を配置する。
+     線は名刺の角から少し離して配置し、名刺本体には重ならないようにする。 */
+  .trim-marks{
+    position:absolute;
+    top:3mm; right:3mm; bottom:3mm; left:3mm; /* = print-card-wrap のpaddingと同じ値 */
+    pointer-events:none;
+  }
+  .trim-marks .mark{ position:absolute; background:#4a3b34; }
+  .trim-marks .h{ width:2mm; height:0.3mm; }
+  .trim-marks .v{ width:0.3mm; height:2mm; }
+  .trim-marks .tl.h{ top:0; left:-2.8mm; }
+  .trim-marks .tl.v{ top:-2.8mm; left:0; }
+  .trim-marks .tr.h{ top:0; right:-2.8mm; }
+  .trim-marks .tr.v{ top:-2.8mm; right:0; }
+  .trim-marks .bl.h{ bottom:0; left:-2.8mm; }
+  .trim-marks .bl.v{ bottom:-2.8mm; left:0; }
+  .trim-marks .br.h{ bottom:0; right:-2.8mm; }
+  .trim-marks .br.v{ bottom:-2.8mm; right:0; }
+}
+
+/* =========================================================
+   隠し要素（カメラ）
+   ========================================================= */
+#camera-video, #camera-canvas{
+  position:absolute;
+  width:1px; height:1px;
+  opacity:0;
+  pointer-events:none;
+  left:-9999px;
+}
+
+/* =========================================================
+   デスクトップの大きな画面向けレイアウト調整
+   ========================================================= */
+@media (min-width: 1000px){
+  .screen{ padding-top:120px; }
+
+  .char-card{
+    flex-direction:row;
+    align-items:flex-start;
+    text-align:left;
+    gap:40px;
+    padding:40px;
+  }
+  .char-info{ flex:1; padding-top:6px; }
+  .char-name{ margin-top:10px; }
+
+  .result-actions{ align-items:center; }
+}
+
+@media (max-width: 780px){
+  .measure-guide{ width:clamp(84px, 24vw, 130px); top:88px; }
+  .guide-char{ width:44px; height:44px; }
+  .guide-bubble{ font-size:10px; padding:7px 9px; }
+  .countdown-side{ font-size:clamp(48px, 18vw, 110px); opacity:.55; }
+  .measure-guide-left{ left:6px; }
+  .measure-guide-right{ right:6px; }
+  .countdown-left{ left:2px; }
+  .countdown-right{ right:2px; }
+}
+
+@media (max-width: 380px){
+  .top-title{ font-size:40px; }
+  .btn{ padding:14px 28px; font-size:14px; }
+  .peek-char-wrap{ width:92px; height:92px; bottom:10%; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+}
+
+/* 指ずれ・警告用テキストスタイル */
+.status-text.warning {
+  color: var(--danger) !important;
+  font-weight: bold;
+  animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+/* =========================================================================
+   展示用ディスプレイ（横長・幅は広いが高さに余裕がない画面）対応
+   結果画面・図鑑モーダルを横に広く使い、縦方向のスクロールが
+   発生しないようにする。既存の min-width クエリより後ろに置き、
+   より優先して適用されるようにしている。
+   ========================================================================= */
+
+/* 結果画面：char-card と result-side を横並びにして、
+   保存完了メッセージ・図鑑を見るボタンがスクロールなしで見えるようにする */
+@media (min-width: 860px){
+  .result-wrap{ max-width:1180px; }
+  .result-body{
+    flex-direction:row;
+    align-items:flex-start;
+    gap:32px;
+  }
+  .char-card{ flex:1 1 50%; min-width:0; }
+  .result-side{ flex:1 1 50%; padding-top:4px; }
+  .metrics-chart{ margin-bottom:16px; }
+}
+
+/* 図鑑モーダル：modal-main と modal-side を横並びにして、
+   印刷ボタンまでスクロールなしで見えるようにする */
+@media (min-width: 760px){
+  .modal-card{ max-width:760px; }
+  .modal-body{
+    flex-direction:row;
+    align-items:flex-start;
+    gap:28px;
+  }
+  .modal-main{ flex:0 0 220px; }
+  .modal-side{ flex:1; min-width:0; }
+}
+
+/* 画面の縦幅が狭い展示ディスプレイでは、上下の余白を詰めて
+   縦方向にスクロールしなくてもボタンまで表示されるようにする */
+@media (max-height: 820px){
+  .screen{ padding-top:74px; padding-bottom:24px; }
+  .top-cta{ margin-top:28px; }
+  .char-visual{ width:190px; height:190px; }
+  .metrics-chart{ max-width:300px; }
+}
+@media (min-width: 1000px) and (max-height: 820px){
+  .screen{ padding-top:88px; }
+}
